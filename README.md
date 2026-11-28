@@ -1,7 +1,7 @@
 # GuicedEE MicroProfile JWT
 
 [![Build](https://github.com/GuicedEE/microprofile-jwt/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/microprofile-jwt/actions/workflows/build.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/com.guicedee.microprofile/jwt)](https://central.sonatype.com/artifact/com.guicedee.microprofile/jwt)
+[![Maven Central](https://img.shields.io/maven-central/v/guiced.net/jwt)](https://central.sonatype.com/artifact/guiced.net/jwt)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-green)
@@ -16,7 +16,7 @@ Built on [MicroProfile JWT](https://github.com/eclipse/microprofile-jwt-auth) ·
 
 ```xml
 <dependency>
-  <groupId>com.guicedee.microprofile</groupId>
+  <groupId>guiced.net</groupId>
   <artifactId>jwt</artifactId>
 </dependency>
 ```
@@ -25,7 +25,7 @@ Built on [MicroProfile JWT](https://github.com/eclipse/microprofile-jwt-auth) ·
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("com.guicedee.microprofile:jwt:2.4.1")
+implementation("guiced.net:jwt:2.6.0")
 ```
 </details>
 
