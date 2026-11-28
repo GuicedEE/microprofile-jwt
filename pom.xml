@@ -21,9 +21,9 @@
         </license>
     </licenses>
     <scm>
-        <url>https://github.com/GuicedEE/JWT</url>
-        <connection>scm:git:https://github.com/GuicedEE/JWT.git</connection>
-        <developerConnection>scm:git:https://github.com/GuicedEE/JWT.git</developerConnection>
+        <url>https://github.com/GuicedEE/microprofile-jwt</url>
+        <connection>scm:git:https://github.com/GuicedEE/microprofile-jwt.git</connection>
+        <developerConnection>scm:git:https://github.com/GuicedEE/microprofile-jwt.git</developerConnection>
     </scm>
     <developers>
         <developer>
