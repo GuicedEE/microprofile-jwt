@@ -14,7 +14,7 @@ import java.util.*;
  * <p>
  * Extracts MP JWT standard claims from the Vert.x User principal and attributes,
  * providing a seamless bridge between the MicroProfile JWT specification and the
- * Vert.x auth JWT provider used by GuicedEE.
+ * Vert.x auth JWT provider used by Guiced.
  * <p>
  * Claims are resolved from the Vert.x User's {@code principal()} JSON object and
  * the {@code accessToken} attribute (if present).

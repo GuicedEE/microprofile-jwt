@@ -10,8 +10,8 @@
     <artifactId>jwt</artifactId>
     <packaging>jar</packaging>
     <version>2.7.0-SNAPSHOT</version>
-    <name>GuicedEE MicroProfile JWT</name>
-    <description>MicroProfile JWT Auth bridge for GuicedEE â€” maps MP JWT claims and JsonWebToken to Vert.x JWT Auth</description>
+    <name>Guiced MicroProfile JWT</name>
+    <description>MicroProfile JWT Auth bridge for Guiced â€” maps MP JWT claims and JsonWebToken to Vert.x JWT Auth</description>
     <url>https://guicedee.com</url>
     <licenses>
         <license>

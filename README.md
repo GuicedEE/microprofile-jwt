@@ -1,4 +1,4 @@
-# GuicedEE MicroProfile JWT
+# Guiced MicroProfile JWT
 
 [![Build](https://github.com/GuicedEE/microprofile-jwt/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/microprofile-jwt/actions/workflows/build.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/guiced.net/jwt)](https://central.sonatype.com/artifact/guiced.net/jwt)
@@ -8,7 +8,7 @@
 ![Guice 7](https://img.shields.io/badge/Guice-7%2B-green)
 ![Vert.X 5](https://img.shields.io/badge/Vert.x-5%2B-green)
 
-MicroProfile JWT Auth bridge for [GuicedEE](https://github.com/GuicedEE) — maps the MP JWT `JsonWebToken` interface and `@Claim` injection to the Vert.x JWT Auth provider used by GuicedEE.
+MicroProfile JWT Auth bridge for [Guiced](https://github.com/GuicedEE) — maps the MP JWT `JsonWebToken` interface and `@Claim` injection to the Vert.x JWT Auth provider used by Guiced.
 
 Built on [MicroProfile JWT](https://github.com/eclipse/microprofile-jwt-auth) · [Vert.x Auth JWT](https://vertx.io/docs/vertx-auth-jwt/java/) · [Google Guice](https://github.com/google/guice) · JPMS module `com.guicedee.microprofile.jwt` · Java 25+
 
@@ -31,11 +31,11 @@ implementation("guiced.net:jwt:2.7.0-SNAPSHOT")
 
 ## ✨ Features
 
-- **`JsonWebToken` injection** — backed by Vert.x `User` principal, resolved per-request from the GuicedEE `CallScope`
+- **`JsonWebToken` injection** — backed by Vert.x `User` principal, resolved per-request from the Guiced `CallScope`
 - **`@Claim` injection without `@Inject`** — `@Claim("sub")` fields are auto-injected via `InjectionPointProvider` and `NamedAnnotationProvider` SPIs, mirroring the `@ConfigProperty` pattern
 - **Type-safe claim bindings** — `String`, `Set<String>`, `Long`, `Integer`, `Boolean`, and `Optional<T>` wrappers supported per claim
 - **Seamless bridge** — works with `@JwtAuthOptions` from the `com.guicedee.vertx` auth module
-- **CallScope-aware context** — JWT context stored in GuicedEE `CallScopeProperties` for correct behavior across Mutiny/reactive thread switches; falls back to `ThreadLocal` outside call scopes
+- **CallScope-aware context** — JWT context stored in Guiced `CallScopeProperties` for correct behavior across Mutiny/reactive thread switches; falls back to `ThreadLocal` outside call scopes
 - **Optional auth dependency** — auth provider classes are accessed via reflection; the module works without the JWT auth provider on the module path
 - **JPMS-ready** — named module with proper exports, provides, and opens directives
 
@@ -179,7 +179,7 @@ All SPIs are discovered via `ServiceLoader`. Register implementations with JPMS 
 ```mermaid
 flowchart LR
     jwt["com.guicedee.microprofile.jwt"] --> vertx["com.guicedee.vertx<br/>Vert.x lifecycle, CallScope, auth SPIs"]
-    jwt --> injection["com.guicedee.guicedinjection<br/>GuicedEE runtime — classpath scanning"]
+    jwt --> injection["com.guicedee.guicedinjection<br/>Guiced runtime — classpath scanning"]
     jwt --> client["com.guicedee.client<br/>SPI contracts — IGuiceContext, CallScopeProperties"]
     jwt --> authjwt["io.vertx.auth.jwt<br/>Vert.x JWT Auth — optional, via reflection"]
     jwt --> mpjwt["microprofile.jwt.auth.api<br/>MicroProfile JWT API — JsonWebToken, @Claim, Claims"]

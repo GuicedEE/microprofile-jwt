@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Guice module that binds MicroProfile JWT types into the GuicedEE injector.
+ * Guice module that binds MicroProfile JWT types into the Guiced injector.
  * <p>
  * Scans for {@link Claim}-annotated fields at startup and creates type-specific
  * bindings using {@code @Named("claimName")} — mirroring the MicroProfile Config

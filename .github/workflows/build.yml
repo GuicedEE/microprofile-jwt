@@ -1,4 +1,4 @@
-name: GuicedEE MicroProfile JWT
+name: Guiced MicroProfile JWT
 on:
   workflow_dispatch:
     inputs:

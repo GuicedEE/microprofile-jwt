@@ -26,7 +26,7 @@ import java.util.List;
  * MicroProfileJwtContext.clear();
  * </pre>
  *
- * This pre-startup checks whether the GuicedEE JWT authentication provider
+ * This pre-startup checks whether the Guiced JWT authentication provider
  * is available and configured. The auth provider classes are accessed via
  * reflection to keep them optional — this module works without the auth
  * providers being on the module path.
