@@ -19,10 +19,10 @@ import java.util.*;
  * Claims are resolved from the Vert.x User's {@code principal()} JSON object and
  * the {@code accessToken} attribute (if present).
  */
-public class VertxJsonWebToken implements JsonWebToken
-{
+public class VertxJsonWebToken implements JsonWebToken {
     @Getter
     private final User vertxUser;
+
     private final JsonObject principal;
     private final JsonObject accessToken;
 
@@ -31,18 +31,17 @@ public class VertxJsonWebToken implements JsonWebToken
      *
      * @param vertxUser the authenticated Vert.x user (must not be null)
      */
-    public VertxJsonWebToken(User vertxUser)
-    {
+    public VertxJsonWebToken(User vertxUser) {
         this.vertxUser = vertxUser;
         this.principal = vertxUser.principal() != null ? vertxUser.principal() : new JsonObject();
-        this.accessToken = vertxUser.attributes() != null && vertxUser.attributes().containsKey("accessToken")
-                ? vertxUser.attributes().getJsonObject("accessToken")
-                : principal;
+        this.accessToken =
+                vertxUser.attributes() != null && vertxUser.attributes().containsKey("accessToken")
+                        ? vertxUser.attributes().getJsonObject("accessToken")
+                        : principal;
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         // MP JWT spec: "upn" → "preferred_username" → "sub"
         String upn = claimString(Claims.upn);
         if (upn != null && !upn.isBlank()) return upn;
@@ -54,8 +53,7 @@ public class VertxJsonWebToken implements JsonWebToken
     }
 
     @Override
-    public Set<String> getClaimNames()
-    {
+    public Set<String> getClaimNames() {
         Set<String> names = new LinkedHashSet<>(accessToken.fieldNames());
         names.addAll(principal.fieldNames());
         return Collections.unmodifiableSet(names);
@@ -63,25 +61,21 @@ public class VertxJsonWebToken implements JsonWebToken
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T> T getClaim(String claimName)
-    {
+    public <T> T getClaim(String claimName) {
         if (claimName == null) return null;
 
         // Check access token first, then principal
         Object value = accessToken.getValue(claimName);
-        if (value == null)
-        {
+        if (value == null) {
             value = principal.getValue(claimName);
         }
         if (value == null) return null;
 
         // Convert Vert.x JSON types to MP JWT expected types
-        if (value instanceof JsonArray jsonArray)
-        {
+        if (value instanceof JsonArray jsonArray) {
             return (T) jsonArrayToSet(jsonArray);
         }
-        if (value instanceof JsonObject jsonObject)
-        {
+        if (value instanceof JsonObject jsonObject) {
             return (T) jsonObject.getMap();
         }
         return (T) value;
@@ -90,20 +84,17 @@ public class VertxJsonWebToken implements JsonWebToken
     // ── Standard MP JWT Claims ──────────────────────────
 
     @Override
-    public String getRawToken()
-    {
+    public String getRawToken() {
         return stringClaim("raw_token");
     }
 
     @Override
-    public String getIssuer()
-    {
+    public String getIssuer() {
         return claimString(Claims.iss);
     }
 
     @Override
-    public Set<String> getAudience()
-    {
+    public Set<String> getAudience() {
         Object aud = getClaim(Claims.aud.name());
         if (aud instanceof Set) return (Set<String>) aud;
         if (aud instanceof String s) return Set.of(s);
@@ -111,32 +102,27 @@ public class VertxJsonWebToken implements JsonWebToken
     }
 
     @Override
-    public String getSubject()
-    {
+    public String getSubject() {
         return claimString(Claims.sub);
     }
 
     @Override
-    public String getTokenID()
-    {
+    public String getTokenID() {
         return claimString(Claims.jti);
     }
 
     @Override
-    public long getExpirationTime()
-    {
+    public long getExpirationTime() {
         return longClaim(Claims.exp);
     }
 
     @Override
-    public long getIssuedAtTime()
-    {
+    public long getIssuedAtTime() {
         return longClaim(Claims.iat);
     }
 
     @Override
-    public Set<String> getGroups()
-    {
+    public Set<String> getGroups() {
         Object groups = getClaim(Claims.groups.name());
         if (groups instanceof Set) return (Set<String>) groups;
         if (groups instanceof String s) return Set.of(s);
@@ -145,43 +131,34 @@ public class VertxJsonWebToken implements JsonWebToken
 
     // ── Helpers ─────────────────────────────────────────
 
-    private String claimString(Claims c)
-    {
+    private String claimString(Claims c) {
         return stringClaim(c.name());
     }
 
-    private String stringClaim(String name)
-    {
+    private String stringClaim(String name) {
         Object v = getClaim(name);
         return v != null ? v.toString() : null;
     }
 
-    private long longClaim(Claims c)
-    {
+    private long longClaim(Claims c) {
         Object v = getClaim(c.name());
         if (v instanceof Number n) return n.longValue();
-        if (v instanceof String s)
-        {
-            try { return Long.parseLong(s); }
-            catch (NumberFormatException _) { return 0L; }
+        if (v instanceof String s) {
+            try {
+                return Long.parseLong(s);
+            } catch (NumberFormatException _) {
+                return 0L;
+            }
         }
         return 0L;
     }
 
-    private Set<String> jsonArrayToSet(JsonArray array)
-    {
+    private Set<String> jsonArrayToSet(JsonArray array) {
         Set<String> result = new LinkedHashSet<>(array.size());
-        for (int i = 0; i < array.size(); i++)
-        {
+        for (int i = 0; i < array.size(); i++) {
             Object item = array.getValue(i);
             if (item != null) result.add(item.toString());
         }
         return Collections.unmodifiableSet(result);
     }
 }
-
-
-
-
-
-

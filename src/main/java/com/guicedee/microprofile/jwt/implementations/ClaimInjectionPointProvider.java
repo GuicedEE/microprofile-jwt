@@ -11,12 +11,9 @@ import java.lang.reflect.AnnotatedElement;
  * fields annotated with {@code @Claim("sub")} are treated as Guice
  * injection points without requiring an explicit {@code @Inject}.
  */
-public class ClaimInjectionPointProvider implements InjectionPointProvider
-{
+public class ClaimInjectionPointProvider implements InjectionPointProvider {
     @Override
-    public Class<? extends Annotation> injectionPoint(AnnotatedElement member)
-    {
+    public Class<? extends Annotation> injectionPoint(AnnotatedElement member) {
         return Claim.class;
     }
 }
-

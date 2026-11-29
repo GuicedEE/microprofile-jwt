@@ -32,8 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * then validates it through Vert.x JWTAuth and bridges to MicroProfile JWT.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class KeycloakJwtIntegrationTest
-{
+class KeycloakJwtIntegrationTest {
     private static final String KEYCLOAK_IMAGE = "quay.io/keycloak/keycloak:26.2.4";
     private static final String REALM = "test-realm";
     private static final String CLIENT_ID = "test-client";
@@ -57,8 +56,7 @@ class KeycloakJwtIntegrationTest
     private static JWTAuth jwtAuth;
 
     @BeforeAll
-    static void startKeycloakAndConfigure() throws Exception
-    {
+    static void startKeycloakAndConfigure() throws Exception {
         keycloak.start();
         keycloakBaseUrl = "http://" + keycloak.getHost() + ":" + keycloak.getMappedPort(8080);
         vertx = Vertx.vertx();
@@ -93,10 +91,8 @@ class KeycloakJwtIntegrationTest
     }
 
     @AfterAll
-    static void teardown() throws Exception
-    {
-        if (vertx != null)
-        {
+    static void teardown() throws Exception {
+        if (vertx != null) {
             CountDownLatch latch = new CountDownLatch(1);
             vertx.close().onComplete(ar -> latch.countDown());
             latch.await(5, TimeUnit.SECONDS);
@@ -105,15 +101,13 @@ class KeycloakJwtIntegrationTest
     }
 
     @AfterEach
-    void clearContext()
-    {
+    void clearContext() {
         MicroProfileJwtContext.clear();
     }
 
     @Test
     @Order(1)
-    void keycloakTokenIsVerifiedByVertx() throws Exception
-    {
+    void keycloakTokenIsVerifiedByVertx() throws Exception {
         User user = authenticate(userAccessToken);
         assertNotNull(user, "Vert.x should verify the Keycloak-issued token");
         System.out.println("Token verified by Vert.x JWTAuth");
@@ -121,8 +115,7 @@ class KeycloakJwtIntegrationTest
 
     @Test
     @Order(2)
-    void keycloakTokenBridgesToMpJwt() throws Exception
-    {
+    void keycloakTokenBridgesToMpJwt() throws Exception {
         User user = authenticate(userAccessToken);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
@@ -142,8 +135,7 @@ class KeycloakJwtIntegrationTest
 
     @Test
     @Order(3)
-    void keycloakTokenHasPreferredUsername() throws Exception
-    {
+    void keycloakTokenHasPreferredUsername() throws Exception {
         User user = authenticate(userAccessToken);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
@@ -152,14 +144,12 @@ class KeycloakJwtIntegrationTest
         assertNotNull(name);
         // getName() should resolve to preferred_username or sub
         System.out.println("Resolved name: " + name);
-        assertTrue(name.equals(TEST_USER) || name.equals(jwt.getSubject()),
-                "Name should be preferred_username or sub");
+        assertTrue(name.equals(TEST_USER) || name.equals(jwt.getSubject()), "Name should be preferred_username or sub");
     }
 
     @Test
     @Order(4)
-    void keycloakTokenGroupsContainRealmRoles() throws Exception
-    {
+    void keycloakTokenGroupsContainRealmRoles() throws Exception {
         User user = authenticate(userAccessToken);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
@@ -172,8 +162,7 @@ class KeycloakJwtIntegrationTest
 
     @Test
     @Order(5)
-    void keycloakTokenWorksWithContext() throws Exception
-    {
+    void keycloakTokenWorksWithContext() throws Exception {
         User user = authenticate(userAccessToken);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
@@ -190,8 +179,7 @@ class KeycloakJwtIntegrationTest
 
     @Test
     @Order(6)
-    void keycloakTokenAudienceClaim() throws Exception
-    {
+    void keycloakTokenAudienceClaim() throws Exception {
         User user = authenticate(userAccessToken);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
@@ -203,8 +191,7 @@ class KeycloakJwtIntegrationTest
 
     @Test
     @Order(7)
-    void tamperedKeycloakTokenIsRejected() throws Exception
-    {
+    void tamperedKeycloakTokenIsRejected() throws Exception {
         // Tamper with the token payload
         String[] parts = userAccessToken.split("\\.");
         char[] payload = parts[1].toCharArray();
@@ -230,25 +217,21 @@ class KeycloakJwtIntegrationTest
 
     private static final HttpClient httpClient = HttpClient.newHttpClient();
 
-    private static String getAdminToken() throws Exception
-    {
+    private static String getAdminToken() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(keycloakBaseUrl + "/realms/master/protocol/openid-connect/token"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(
-                        "grant_type=password&client_id=admin-cli&username=" + ADMIN_USER + "&password=" + ADMIN_PASSWORD))
+                .POST(HttpRequest.BodyPublishers.ofString("grant_type=password&client_id=admin-cli&username="
+                        + ADMIN_USER + "&password=" + ADMIN_PASSWORD))
                 .build();
         HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, resp.statusCode(), "Admin token request failed: " + resp.body());
         return new JsonObject(resp.body()).getString("access_token");
     }
 
-    private static void createRealm() throws Exception
-    {
-        JsonObject realm = new JsonObject()
-                .put("realm", REALM)
-                .put("enabled", true)
-                .put("sslRequired", "none");
+    private static void createRealm() throws Exception {
+        JsonObject realm =
+                new JsonObject().put("realm", REALM).put("enabled", true).put("sslRequired", "none");
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(keycloakBaseUrl + "/admin/realms"))
@@ -257,12 +240,12 @@ class KeycloakJwtIntegrationTest
                 .POST(HttpRequest.BodyPublishers.ofString(realm.encode()))
                 .build();
         HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        assertTrue(resp.statusCode() == 201 || resp.statusCode() == 409,
+        assertTrue(
+                resp.statusCode() == 201 || resp.statusCode() == 409,
                 "Create realm failed: " + resp.statusCode() + " " + resp.body());
     }
 
-    private static void createClient() throws Exception
-    {
+    private static void createClient() throws Exception {
         JsonObject client = new JsonObject()
                 .put("clientId", CLIENT_ID)
                 .put("enabled", true)
@@ -277,12 +260,12 @@ class KeycloakJwtIntegrationTest
                 .POST(HttpRequest.BodyPublishers.ofString(client.encode()))
                 .build();
         HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        assertTrue(resp.statusCode() == 201 || resp.statusCode() == 409,
+        assertTrue(
+                resp.statusCode() == 201 || resp.statusCode() == 409,
                 "Create client failed: " + resp.statusCode() + " " + resp.body());
     }
 
-    private static void createUser() throws Exception
-    {
+    private static void createUser() throws Exception {
         JsonObject user = new JsonObject()
                 .put("username", TEST_USER)
                 .put("enabled", true)
@@ -290,11 +273,13 @@ class KeycloakJwtIntegrationTest
                 .put("email", TEST_USER + "@test.com")
                 .put("firstName", "Test")
                 .put("lastName", "User")
-                .put("credentials", new io.vertx.core.json.JsonArray().add(
-                        new JsonObject()
-                                .put("type", "password")
-                                .put("value", TEST_PASSWORD)
-                                .put("temporary", false)));
+                .put(
+                        "credentials",
+                        new io.vertx.core.json.JsonArray()
+                                .add(new JsonObject()
+                                        .put("type", "password")
+                                        .put("value", TEST_PASSWORD)
+                                        .put("temporary", false)));
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(keycloakBaseUrl + "/admin/realms/" + REALM + "/users"))
@@ -303,12 +288,12 @@ class KeycloakJwtIntegrationTest
                 .POST(HttpRequest.BodyPublishers.ofString(user.encode()))
                 .build();
         HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        assertTrue(resp.statusCode() == 201 || resp.statusCode() == 409,
+        assertTrue(
+                resp.statusCode() == 201 || resp.statusCode() == 409,
                 "Create user failed: " + resp.statusCode() + " " + resp.body());
     }
 
-    private static JWTAuth configureJwtAuth() throws Exception
-    {
+    private static JWTAuth configureJwtAuth() throws Exception {
         // Fetch JWKS from Keycloak
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(keycloakBaseUrl + "/realms/" + REALM + "/protocol/openid-connect/certs"))
@@ -321,12 +306,10 @@ class KeycloakJwtIntegrationTest
 
         // Filter to signing keys only and configure via JWK JSON objects
         JWTAuthOptions options = new JWTAuthOptions();
-        for (Object keyObj : jwks.getJsonArray("keys"))
-        {
+        for (Object keyObj : jwks.getJsonArray("keys")) {
             JsonObject key = (JsonObject) keyObj;
             String use = key.getString("use", "sig");
-            if (!"sig".equals(use))
-            {
+            if (!"sig".equals(use)) {
                 System.out.println("Skipping non-signing key: alg=" + key.getString("alg") + " use=" + use);
                 continue;
             }
@@ -337,14 +320,12 @@ class KeycloakJwtIntegrationTest
         return JWTAuth.create(vertx, options);
     }
 
-    private static String getUserToken() throws Exception
-    {
+    private static String getUserToken() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(keycloakBaseUrl + "/realms/" + REALM + "/protocol/openid-connect/token"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(
-                        "grant_type=password&client_id=" + CLIENT_ID +
-                        "&username=" + TEST_USER + "&password=" + TEST_PASSWORD))
+                .POST(HttpRequest.BodyPublishers.ofString("grant_type=password&client_id=" + CLIENT_ID + "&username="
+                        + TEST_USER + "&password=" + TEST_PASSWORD))
                 .build();
         HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, resp.statusCode(), "User token request failed: " + resp.body());
@@ -353,8 +334,7 @@ class KeycloakJwtIntegrationTest
 
     // ── Vert.x Auth Helper ──────────────────────────────
 
-    private User authenticate(String token) throws Exception
-    {
+    private User authenticate(String token) throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<User> userRef = new AtomicReference<>();
         AtomicReference<Throwable> errorRef = new AtomicReference<>();
@@ -370,14 +350,9 @@ class KeycloakJwtIntegrationTest
                 });
 
         assertTrue(latch.await(10, TimeUnit.SECONDS), "Authentication timed out");
-        if (errorRef.get() != null)
-        {
+        if (errorRef.get() != null) {
             fail("Authentication failed: " + errorRef.get().getMessage());
         }
         return userRef.get();
     }
 }
-
-
-
-

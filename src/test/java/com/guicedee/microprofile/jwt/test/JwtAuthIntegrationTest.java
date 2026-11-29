@@ -34,28 +34,25 @@ import static org.junit.jupiter.api.Assertions.*;
  *   <li>Tokens with wrong keys are rejected</li>
  * </ul>
  */
-class JwtAuthIntegrationTest
-{
+class JwtAuthIntegrationTest {
     private static Vertx vertx;
     private static JWTAuth jwtAuth;
 
     private static final String SECRET = "super-secret-key-for-testing-only-must-be-at-least-256-bits!";
 
     @BeforeAll
-    static void setup()
-    {
+    static void setup() {
         vertx = Vertx.vertx();
-        jwtAuth = JWTAuth.create(vertx, new JWTAuthOptions()
-                .addPubSecKey(new PubSecKeyOptions()
-                        .setAlgorithm("HS256")
-                        .setBuffer(SECRET)));
+        jwtAuth = JWTAuth.create(
+                vertx,
+                new JWTAuthOptions()
+                        .addPubSecKey(
+                                new PubSecKeyOptions().setAlgorithm("HS256").setBuffer(SECRET)));
     }
 
     @AfterAll
-    static void teardown() throws Exception
-    {
-        if (vertx != null)
-        {
+    static void teardown() throws Exception {
+        if (vertx != null) {
             CountDownLatch latch = new CountDownLatch(1);
             vertx.close().onComplete(ar -> latch.countDown());
             latch.await(5, TimeUnit.SECONDS);
@@ -63,14 +60,12 @@ class JwtAuthIntegrationTest
     }
 
     @AfterEach
-    void clearContext()
-    {
+    void clearContext() {
         MicroProfileJwtContext.clear();
     }
 
     @Test
-    void generateAndVerifyToken_standardClaims() throws Exception
-    {
+    void generateAndVerifyToken_standardClaims() throws Exception {
         // Generate a real signed JWT token
         String token = jwtAuth.generateToken(
                 new JsonObject()
@@ -79,10 +74,7 @@ class JwtAuthIntegrationTest
                         .put("jti", "token-001")
                         .put("upn", "alice@guicedee.com")
                         .put("groups", new JsonArray().add("admin").add("developer")),
-                new JWTOptions()
-                        .setExpiresInSeconds(3600)
-                        .setAudience(java.util.List.of("my-api"))
-        );
+                new JWTOptions().setExpiresInSeconds(3600).setAudience(java.util.List.of("my-api")));
 
         assertNotNull(token);
         assertFalse(token.isBlank());
@@ -107,15 +99,13 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void generateAndVerifyToken_customClaims() throws Exception
-    {
+    void generateAndVerifyToken_customClaims() throws Exception {
         String token = jwtAuth.generateToken(
                 new JsonObject()
                         .put("sub", "user-99")
                         .put("tenant", "acme-corp")
                         .put("level", 5),
-                new JWTOptions().setExpiresInSeconds(300)
-        );
+                new JWTOptions().setExpiresInSeconds(300));
 
         User user = authenticate(token);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
@@ -128,12 +118,9 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void contextWorksWithRealToken() throws Exception
-    {
+    void contextWorksWithRealToken() throws Exception {
         String token = jwtAuth.generateToken(
-                new JsonObject().put("sub", "ctx-user"),
-                new JWTOptions().setExpiresInSeconds(60)
-        );
+                new JsonObject().put("sub", "ctx-user"), new JWTOptions().setExpiresInSeconds(60));
 
         User user = authenticate(token);
         MicroProfileJwtContext.setCurrent(new VertxJsonWebToken(user));
@@ -147,13 +134,10 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void tamperingWithTokenIsRejected() throws Exception
-    {
+    void tamperingWithTokenIsRejected() throws Exception {
         // Generate a valid token then tamper with the payload
         String token = jwtAuth.generateToken(
-                new JsonObject().put("sub", "legit-user"),
-                new JWTOptions().setExpiresInSeconds(300)
-        );
+                new JsonObject().put("sub", "legit-user"), new JWTOptions().setExpiresInSeconds(300));
 
         // Tamper: flip a character in the payload section
         String[] parts = token.split("\\.");
@@ -177,19 +161,18 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void wrongKeyRejectsToken() throws Exception
-    {
+    void wrongKeyRejectsToken() throws Exception {
         // Create a second JWTAuth with a different secret
-        JWTAuth otherAuth = JWTAuth.create(vertx, new JWTAuthOptions()
-                .addPubSecKey(new PubSecKeyOptions()
-                        .setAlgorithm("HS256")
-                        .setBuffer("completely-different-secret-key-for-signing-tokens-1234567890")));
+        JWTAuth otherAuth = JWTAuth.create(
+                vertx,
+                new JWTAuthOptions()
+                        .addPubSecKey(new PubSecKeyOptions()
+                                .setAlgorithm("HS256")
+                                .setBuffer("completely-different-secret-key-for-signing-tokens-1234567890")));
 
         // Sign with the other key
         String token = otherAuth.generateToken(
-                new JsonObject().put("sub", "hacker"),
-                new JWTOptions().setExpiresInSeconds(300)
-        );
+                new JsonObject().put("sub", "hacker"), new JWTOptions().setExpiresInSeconds(300));
 
         // Verify with our key — should fail
         CountDownLatch latch = new CountDownLatch(1);
@@ -207,14 +190,10 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void nameResolutionFallback_preferredUsername() throws Exception
-    {
+    void nameResolutionFallback_preferredUsername() throws Exception {
         String token = jwtAuth.generateToken(
-                new JsonObject()
-                        .put("sub", "user-id-123")
-                        .put("preferred_username", "bob"),
-                new JWTOptions().setExpiresInSeconds(60)
-        );
+                new JsonObject().put("sub", "user-id-123").put("preferred_username", "bob"),
+                new JWTOptions().setExpiresInSeconds(60));
 
         User user = authenticate(token);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
@@ -224,12 +203,9 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void nameResolutionFallback_subOnly() throws Exception
-    {
+    void nameResolutionFallback_subOnly() throws Exception {
         String token = jwtAuth.generateToken(
-                new JsonObject().put("sub", "fallback-sub"),
-                new JWTOptions().setExpiresInSeconds(60)
-        );
+                new JsonObject().put("sub", "fallback-sub"), new JWTOptions().setExpiresInSeconds(60));
 
         User user = authenticate(token);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
@@ -238,14 +214,10 @@ class JwtAuthIntegrationTest
     }
 
     @Test
-    void multipleAudiencesFromRealToken() throws Exception
-    {
+    void multipleAudiencesFromRealToken() throws Exception {
         String token = jwtAuth.generateToken(
                 new JsonObject().put("sub", "multi-aud"),
-                new JWTOptions()
-                        .setExpiresInSeconds(60)
-                        .setAudience(java.util.List.of("api-1", "api-2", "api-3"))
-        );
+                new JWTOptions().setExpiresInSeconds(60).setAudience(java.util.List.of("api-1", "api-2", "api-3")));
 
         User user = authenticate(token);
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
@@ -259,8 +231,7 @@ class JwtAuthIntegrationTest
 
     // ── Helper ──────────────────────────────────────────
 
-    private User authenticate(String token) throws Exception
-    {
+    private User authenticate(String token) throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<User> userRef = new AtomicReference<>();
         AtomicReference<Throwable> errorRef = new AtomicReference<>();
@@ -276,13 +247,9 @@ class JwtAuthIntegrationTest
                 });
 
         assertTrue(latch.await(5, TimeUnit.SECONDS), "Authentication timed out");
-        if (errorRef.get() != null)
-        {
+        if (errorRef.get() != null) {
             fail("Authentication failed: " + errorRef.get().getMessage());
         }
         return userRef.get();
     }
 }
-
-
-

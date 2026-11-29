@@ -20,40 +20,32 @@ import static org.junit.jupiter.api.Assertions.*;
  *   <li>{@link MicroProfileJwtContext} ThreadLocal context works correctly</li>
  * </ul>
  */
-class MicroProfileJwtTest
-{
+class MicroProfileJwtTest {
     @AfterEach
-    void clearContext()
-    {
+    void clearContext() {
         MicroProfileJwtContext.clear();
     }
 
     // -- VertxJsonWebToken unit tests --
 
     @Test
-    void testVertxJsonWebTokenGetName_upn()
-    {
-        User user = createUser(new JsonObject()
-                .put("upn", "alice@example.com")
-                .put("sub", "alice-id"));
+    void testVertxJsonWebTokenGetName_upn() {
+        User user = createUser(new JsonObject().put("upn", "alice@example.com").put("sub", "alice-id"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertEquals("alice@example.com", jwt.getName());
     }
 
     @Test
-    void testVertxJsonWebTokenGetName_fallsBackToSub()
-    {
-        User user = createUser(new JsonObject()
-                .put("sub", "alice-id"));
+    void testVertxJsonWebTokenGetName_fallsBackToSub() {
+        User user = createUser(new JsonObject().put("sub", "alice-id"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertEquals("alice-id", jwt.getName());
     }
 
     @Test
-    void testVertxJsonWebTokenStandardClaims()
-    {
+    void testVertxJsonWebTokenStandardClaims() {
         User user = createUser(new JsonObject()
                 .put("sub", "user-123")
                 .put("iss", "https://auth.example.com")
@@ -72,21 +64,17 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testVertxJsonWebTokenAudience()
-    {
-        User user = createUser(new JsonObject()
-                .put("aud", new JsonArray().add("api1").add("api2")));
+    void testVertxJsonWebTokenAudience() {
+        User user = createUser(
+                new JsonObject().put("aud", new JsonArray().add("api1").add("api2")));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertEquals(Set.of("api1", "api2"), jwt.getAudience());
     }
 
     @Test
-    void testVertxJsonWebTokenClaimNames()
-    {
-        User user = createUser(new JsonObject()
-                .put("sub", "x")
-                .put("custom", "value"));
+    void testVertxJsonWebTokenClaimNames() {
+        User user = createUser(new JsonObject().put("sub", "x").put("custom", "value"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertTrue(jwt.getClaimNames().contains("sub"));
@@ -94,10 +82,8 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testVertxJsonWebTokenGetClaim()
-    {
-        User user = createUser(new JsonObject()
-                .put("custom_claim", "hello"));
+    void testVertxJsonWebTokenGetClaim() {
+        User user = createUser(new JsonObject().put("custom_claim", "hello"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertEquals("hello", jwt.<String>getClaim("custom_claim"));
@@ -105,10 +91,8 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testVertxJsonWebTokenContainsClaim()
-    {
-        User user = createUser(new JsonObject()
-                .put("sub", "test"));
+    void testVertxJsonWebTokenContainsClaim() {
+        User user = createUser(new JsonObject().put("sub", "test"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertTrue(jwt.containsClaim("sub"));
@@ -116,28 +100,23 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testVertxJsonWebTokenAudienceSingleString()
-    {
-        User user = createUser(new JsonObject()
-                .put("aud", "single-audience"));
+    void testVertxJsonWebTokenAudienceSingleString() {
+        User user = createUser(new JsonObject().put("aud", "single-audience"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertEquals(Set.of("single-audience"), jwt.getAudience());
     }
 
     @Test
-    void testVertxJsonWebTokenGroupsSingleString()
-    {
-        User user = createUser(new JsonObject()
-                .put("groups", "admin"));
+    void testVertxJsonWebTokenGroupsSingleString() {
+        User user = createUser(new JsonObject().put("groups", "admin"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
         assertEquals(Set.of("admin"), jwt.getGroups());
     }
 
     @Test
-    void testVertxJsonWebTokenEmptyPrincipal()
-    {
+    void testVertxJsonWebTokenEmptyPrincipal() {
         User user = createUser(new JsonObject());
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
 
@@ -153,8 +132,7 @@ class MicroProfileJwtTest
     // -- Context tests --
 
     @Test
-    void testContextSetAndGet()
-    {
+    void testContextSetAndGet() {
         User user = createUser(new JsonObject().put("sub", "ctx-user"));
         MicroProfileJwtContext.setCurrent(new VertxJsonWebToken(user));
 
@@ -164,8 +142,7 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testContextClear()
-    {
+    void testContextClear() {
         User user = createUser(new JsonObject().put("sub", "temp"));
         MicroProfileJwtContext.setCurrent(new VertxJsonWebToken(user));
         assertNotNull(MicroProfileJwtContext.getCurrent());
@@ -175,8 +152,7 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testContextSetNull()
-    {
+    void testContextSetNull() {
         User user = createUser(new JsonObject().put("sub", "temp"));
         MicroProfileJwtContext.setCurrent(new VertxJsonWebToken(user));
         MicroProfileJwtContext.setCurrent(null);
@@ -184,8 +160,7 @@ class MicroProfileJwtTest
     }
 
     @Test
-    void testVertxUserAccessor()
-    {
+    void testVertxUserAccessor() {
         User user = createUser(new JsonObject().put("sub", "test"));
         VertxJsonWebToken jwt = new VertxJsonWebToken(user);
         assertSame(user, jwt.getVertxUser());
@@ -193,8 +168,7 @@ class MicroProfileJwtTest
 
     // -- Helper --
 
-    private static User createUser(JsonObject principal)
-    {
+    private static User createUser(JsonObject principal) {
         return User.create(principal);
     }
 }

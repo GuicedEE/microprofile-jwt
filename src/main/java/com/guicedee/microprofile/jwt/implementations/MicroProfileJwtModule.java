@@ -36,28 +36,22 @@ import java.util.Set;
  * </ul>
  */
 @Log4j2
-public class MicroProfileJwtModule extends AbstractModule implements IGuiceModule<MicroProfileJwtModule>
-{
+public class MicroProfileJwtModule extends AbstractModule implements IGuiceModule<MicroProfileJwtModule> {
     @Override
-    protected void configure()
-    {
+    protected void configure() {
         // Bind JsonWebToken to the context holder
         bind(JsonWebToken.class).toProvider(MicroProfileJwtContext::getCurrent);
 
         Set<ClassKeyPair> bound = new HashSet<>();
 
-        for (Class<?> type : Discovery.classesWithFieldAnnotation(Claim.class))
-        {
-            for (Field field : type.getDeclaredFields())
-            {
+        for (Class<?> type : Discovery.classesWithFieldAnnotation(Claim.class)) {
+            for (Field field : type.getDeclaredFields()) {
                 Claim claim = field.getAnnotation(Claim.class);
-                if (claim == null)
-                {
+                if (claim == null) {
                     continue;
                 }
                 String claimName = resolveClaimName(claim);
-                if (!bound.contains(new ClassKeyPair(field.getType(), claimName)))
-                {
+                if (!bound.contains(new ClassKeyPair(field.getType(), claimName))) {
                     bindClaimField(field, claimName, bound);
                 }
             }
@@ -67,36 +61,27 @@ public class MicroProfileJwtModule extends AbstractModule implements IGuiceModul
     }
 
     @SuppressWarnings("unchecked")
-    private void bindClaimField(Field field, String claimName, Set<ClassKeyPair> bound)
-    {
+    private void bindClaimField(Field field, String claimName, Set<ClassKeyPair> bound) {
         Class<?> type = field.getType();
 
-        if (String.class.isAssignableFrom(type))
-        {
+        if (String.class.isAssignableFrom(type)) {
             bound.add(new ClassKeyPair(String.class, claimName));
-            bind(String.class).annotatedWith(Names.named(claimName))
-                              .toProvider(() -> {
-                                  JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
-                                  if (jwt == null) return null;
-                                  Object val = jwt.getClaim(claimName);
-                                  return val != null ? val.toString() : null;
-                              });
-            bind(Key.get(new TypeLiteral<Optional<String>>()
-            {
-            }, Names.named(claimName)))
+            bind(String.class).annotatedWith(Names.named(claimName)).toProvider(() -> {
+                JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
+                if (jwt == null) return null;
+                Object val = jwt.getClaim(claimName);
+                return val != null ? val.toString() : null;
+            });
+            bind(Key.get(new TypeLiteral<Optional<String>>() {}, Names.named(claimName)))
                     .toProvider(() -> {
                         JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
                         if (jwt == null) return Optional.empty();
                         Object val = jwt.getClaim(claimName);
                         return val != null ? Optional.of(val.toString()) : Optional.empty();
                     });
-        }
-        else if (Set.class.isAssignableFrom(type))
-        {
+        } else if (Set.class.isAssignableFrom(type)) {
             bound.add(new ClassKeyPair(Set.class, claimName));
-            bind(Key.get(new TypeLiteral<Set<String>>()
-            {
-            }, Names.named(claimName)))
+            bind(Key.get(new TypeLiteral<Set<String>>() {}, Names.named(claimName)))
                     .toProvider(() -> {
                         JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
                         if (jwt == null) return Set.of();
@@ -105,93 +90,80 @@ public class MicroProfileJwtModule extends AbstractModule implements IGuiceModul
                         if (val instanceof String s) return Set.of(s);
                         return Set.of();
                     });
-        }
-        else if (Long.class.isAssignableFrom(type) || long.class.isAssignableFrom(type))
-        {
+        } else if (Long.class.isAssignableFrom(type) || long.class.isAssignableFrom(type)) {
             bound.add(new ClassKeyPair(Long.class, claimName));
             bound.add(new ClassKeyPair(long.class, claimName));
-            bind(Long.class).annotatedWith(Names.named(claimName))
-                            .toProvider(() -> {
-                                JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
-                                if (jwt == null) return 0L;
-                                Object val = jwt.getClaim(claimName);
-                                if (val instanceof Number n) return n.longValue();
-                                if (val instanceof String s)
-                                {
-                                    try { return Long.parseLong(s); }
-                                    catch (NumberFormatException _) { return 0L; }
-                                }
-                                return 0L;
-                            });
-        }
-        else if (Integer.class.isAssignableFrom(type) || int.class.isAssignableFrom(type))
-        {
+            bind(Long.class).annotatedWith(Names.named(claimName)).toProvider(() -> {
+                JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
+                if (jwt == null) return 0L;
+                Object val = jwt.getClaim(claimName);
+                if (val instanceof Number n) return n.longValue();
+                if (val instanceof String s) {
+                    try {
+                        return Long.parseLong(s);
+                    } catch (NumberFormatException _) {
+                        return 0L;
+                    }
+                }
+                return 0L;
+            });
+        } else if (Integer.class.isAssignableFrom(type) || int.class.isAssignableFrom(type)) {
             bound.add(new ClassKeyPair(Integer.class, claimName));
             bound.add(new ClassKeyPair(int.class, claimName));
-            bind(Integer.class).annotatedWith(Names.named(claimName))
-                               .toProvider(() -> {
-                                   JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
-                                   if (jwt == null) return 0;
-                                   Object val = jwt.getClaim(claimName);
-                                   if (val instanceof Number n) return n.intValue();
-                                   if (val instanceof String s)
-                                   {
-                                       try { return Integer.parseInt(s); }
-                                       catch (NumberFormatException _) { return 0; }
-                                   }
-                                   return 0;
-                               });
-        }
-        else if (Boolean.class.isAssignableFrom(type) || boolean.class.isAssignableFrom(type))
-        {
+            bind(Integer.class).annotatedWith(Names.named(claimName)).toProvider(() -> {
+                JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
+                if (jwt == null) return 0;
+                Object val = jwt.getClaim(claimName);
+                if (val instanceof Number n) return n.intValue();
+                if (val instanceof String s) {
+                    try {
+                        return Integer.parseInt(s);
+                    } catch (NumberFormatException _) {
+                        return 0;
+                    }
+                }
+                return 0;
+            });
+        } else if (Boolean.class.isAssignableFrom(type) || boolean.class.isAssignableFrom(type)) {
             bound.add(new ClassKeyPair(Boolean.class, claimName));
             bound.add(new ClassKeyPair(boolean.class, claimName));
-            bind(Boolean.class).annotatedWith(Names.named(claimName))
-                               .toProvider(() -> {
-                                   JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
-                                   if (jwt == null) return false;
-                                   Object val = jwt.getClaim(claimName);
-                                   if (val instanceof Boolean b) return b;
-                                   if (val instanceof String s) return Boolean.parseBoolean(s);
-                                   return false;
-                               });
-        }
-        else
-        {
+            bind(Boolean.class).annotatedWith(Names.named(claimName)).toProvider(() -> {
+                JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
+                if (jwt == null) return false;
+                Object val = jwt.getClaim(claimName);
+                if (val instanceof Boolean b) return b;
+                if (val instanceof String s) return Boolean.parseBoolean(s);
+                return false;
+            });
+        } else {
             // Generic Object binding for any other type
             bound.add(new ClassKeyPair(Object.class, claimName));
-            bind(Object.class).annotatedWith(Names.named(claimName))
-                              .toProvider(() -> {
-                                  JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
-                                  if (jwt == null) return null;
-                                  return jwt.getClaim(claimName);
-                              });
+            bind(Object.class).annotatedWith(Names.named(claimName)).toProvider(() -> {
+                JsonWebToken jwt = MicroProfileJwtContext.getCurrent();
+                if (jwt == null) return null;
+                return jwt.getClaim(claimName);
+            });
         }
     }
 
-    private String resolveClaimName(Claim annotation)
-    {
-        if (!annotation.value().isEmpty())
-        {
+    private String resolveClaimName(Claim annotation) {
+        if (!annotation.value().isEmpty()) {
             return annotation.value();
         }
-        if (annotation.standard() != Claims.UNKNOWN)
-        {
+        if (annotation.standard() != Claims.UNKNOWN) {
             return annotation.standard().name();
         }
         return annotation.value();
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return 95; // after auth providers (90), before general startup
     }
 
     @EqualsAndHashCode(of = {"clazz", "name"})
     @AllArgsConstructor
-    static final class ClassKeyPair
-    {
+    static final class ClassKeyPair {
         private final Class<?> clazz;
         private final String name;
     }

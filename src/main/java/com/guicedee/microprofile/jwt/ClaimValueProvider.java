@@ -10,24 +10,20 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
  *
  * @param <T> the claim type
  */
-public class ClaimValueProvider<T> implements Provider<T>
-{
+public class ClaimValueProvider<T> implements Provider<T> {
     private final Provider<JsonWebToken> jwtProvider;
     private final String claimName;
 
-    public ClaimValueProvider(Provider<JsonWebToken> jwtProvider, String claimName)
-    {
+    public ClaimValueProvider(Provider<JsonWebToken> jwtProvider, String claimName) {
         this.jwtProvider = jwtProvider;
         this.claimName = claimName;
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public T get()
-    {
+    public T get() {
         JsonWebToken jwt = jwtProvider.get();
         if (jwt == null) return null;
         return (T) jwt.getClaim(claimName);
     }
 }
-

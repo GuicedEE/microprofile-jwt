@@ -32,32 +32,22 @@ import java.util.List;
  * providers being on the module path.
  */
 @Log4j2
-public class MicroProfileJwtPreStartup implements IGuicePreStartup<MicroProfileJwtPreStartup>
-{
+public class MicroProfileJwtPreStartup implements IGuicePreStartup<MicroProfileJwtPreStartup> {
     @Override
-    public List<Future<Boolean>> onStartup()
-    {
-        try
-        {
+    public List<Future<Boolean>> onStartup() {
+        try {
             Class<?> providerClass = Class.forName("com.guicedee.vertx.auth.jwt.JwtAuthenticationProvider");
             Object jwtAuth = providerClass.getMethod("getJwtAuth").invoke(null);
-            if (jwtAuth != null)
-            {
+            if (jwtAuth != null) {
                 log.info("MicroProfile JWT bridge activated - Vert.x JWTAuth provider is available");
+            } else {
+                log.debug("MicroProfile JWT bridge: no JWTAuth provider found yet - "
+                        + "ensure @JwtAuthOptions is configured for JWT authentication");
             }
-            else
-            {
-                log.debug("MicroProfile JWT bridge: no JWTAuth provider found yet - " +
-                        "ensure @JwtAuthOptions is configured for JWT authentication");
-            }
-        }
-        catch (ClassNotFoundException _)
-        {
-            log.debug("MicroProfile JWT bridge: JwtAuthenticationProvider not on module path - " +
-                    "JWT auth provider integration is optional");
-        }
-        catch (Exception e)
-        {
+        } catch (ClassNotFoundException _) {
+            log.debug("MicroProfile JWT bridge: JwtAuthenticationProvider not on module path - "
+                    + "JWT auth provider integration is optional");
+        } catch (Exception e) {
             log.debug("MicroProfile JWT bridge: could not check JwtAuthenticationProvider - {}", e.getMessage());
         }
         return List.of();
@@ -69,21 +59,16 @@ public class MicroProfileJwtPreStartup implements IGuicePreStartup<MicroProfileJ
      *
      * @param user the authenticated Vert.x user
      */
-    public static void setCurrentUser(User user)
-    {
-        if (user != null)
-        {
+    public static void setCurrentUser(User user) {
+        if (user != null) {
             MicroProfileJwtContext.setCurrent(new VertxJsonWebToken(user));
-        }
-        else
-        {
+        } else {
             MicroProfileJwtContext.clear();
         }
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return 150; // run after auth providers have initialized
     }
 }

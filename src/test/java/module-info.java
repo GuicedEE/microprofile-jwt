@@ -9,6 +9,10 @@ module com.guicedee.microprofile.jwt.test {
     requires org.testcontainers;
     requires java.net.http;
 
-    exports com.guicedee.microprofile.jwt.test to com.google.guice;
-    opens com.guicedee.microprofile.jwt.test to org.junit.platform.commons, com.google.guice;
+    exports com.guicedee.microprofile.jwt.test to
+            com.google.guice;
+
+    opens com.guicedee.microprofile.jwt.test to
+            org.junit.platform.commons,
+            com.google.guice;
 }

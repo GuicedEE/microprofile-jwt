@@ -15,8 +15,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
  * Falls back to a {@code ThreadLocal} when no call scope is active (e.g. unit tests
  * or non-HTTP code paths).
  */
-public final class MicroProfileJwtContext
-{
+public final class MicroProfileJwtContext {
     private static final String CALL_SCOPE_KEY = "com.guicedee.microprofile.jwt.current";
     private static final ThreadLocal<JsonWebToken> FALLBACK = new ThreadLocal<>();
 
@@ -27,21 +26,16 @@ public final class MicroProfileJwtContext
      *
      * @param token the authenticated JsonWebToken, or null to clear
      */
-    public static void setCurrent(JsonWebToken token)
-    {
-        if (token == null)
-        {
+    public static void setCurrent(JsonWebToken token) {
+        if (token == null) {
             clear();
             return;
         }
 
         CallScopeProperties props = getCallScopeProperties();
-        if (props != null)
-        {
+        if (props != null) {
             props.getProperties().put(CALL_SCOPE_KEY, token);
-        }
-        else
-        {
+        } else {
             FALLBACK.set(token);
         }
     }
@@ -49,14 +43,11 @@ public final class MicroProfileJwtContext
     /**
      * Returns the current request's JWT, or null if none is set.
      */
-    public static JsonWebToken getCurrent()
-    {
+    public static JsonWebToken getCurrent() {
         CallScopeProperties props = getCallScopeProperties();
-        if (props != null)
-        {
+        if (props != null) {
             Object value = props.getProperties().get(CALL_SCOPE_KEY);
-            if (value instanceof JsonWebToken jwt)
-            {
+            if (value instanceof JsonWebToken jwt) {
                 return jwt;
             }
         }
@@ -66,11 +57,9 @@ public final class MicroProfileJwtContext
     /**
      * Clears the current JWT. Call at end of request scope.
      */
-    public static void clear()
-    {
+    public static void clear() {
         CallScopeProperties props = getCallScopeProperties();
-        if (props != null)
-        {
+        if (props != null) {
             props.getProperties().remove(CALL_SCOPE_KEY);
         }
         FALLBACK.remove();
@@ -81,18 +70,13 @@ public final class MicroProfileJwtContext
      *
      * @return the properties, or null if no call scope is active
      */
-    private static CallScopeProperties getCallScopeProperties()
-    {
-        try
-        {
+    private static CallScopeProperties getCallScopeProperties() {
+        try {
             CallScoper scoper = IGuiceContext.get(CallScoper.class);
-            if (scoper != null && scoper.isStartedScope())
-            {
+            if (scoper != null && scoper.isStartedScope()) {
                 return IGuiceContext.get(CallScopeProperties.class);
             }
-        }
-        catch (Exception _)
-        {
+        } catch (Exception _) {
             // No injector or no scope active — fall back to ThreadLocal
         }
         return null;

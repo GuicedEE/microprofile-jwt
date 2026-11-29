@@ -11,8 +11,7 @@ import java.util.Set;
  */
 @Getter
 @Setter
-public class ClaimTarget
-{
+public class ClaimTarget {
     @Claim("sub")
     private String subject;
 
@@ -28,4 +27,3 @@ public class ClaimTarget
     @Claim("custom_claim")
     private String customClaim;
 }
-

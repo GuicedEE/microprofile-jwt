@@ -5,7 +5,6 @@ import com.guicedee.microprofile.jwt.implementations.*;
 module com.guicedee.microprofile.jwt {
     requires transitive com.guicedee.guicedinjection;
     requires transitive io.vertx.auth.jwt; // optional at runtime — accessed via reflection when present
-
     requires static lombok;
 
     exports com.guicedee.microprofile.jwt;
@@ -15,16 +14,26 @@ module com.guicedee.microprofile.jwt {
     requires transitive microprofile.jwt.auth.api;
     requires transitive jakarta.json;
 
-    opens com.guicedee.microprofile.jwt to com.google.guice, com.guicedee.client, com.guicedee.guicedinjection, tools.jackson.databind;
-    opens com.guicedee.microprofile.jwt.implementations to com.google.guice, com.guicedee.client, com.guicedee.guicedinjection;
+    opens com.guicedee.microprofile.jwt to
+            com.google.guice,
+            com.guicedee.client,
+            com.guicedee.guicedinjection,
+            tools.jackson.databind;
+    opens com.guicedee.microprofile.jwt.implementations to
+            com.google.guice,
+            com.guicedee.client,
+            com.guicedee.guicedinjection;
 
-    provides IGuiceModule with MicroProfileJwtModule;
-    provides IGuicePreStartup with MicroProfileJwtPreStartup;
+    provides IGuiceModule with
+            MicroProfileJwtModule;
+    provides IGuicePreStartup with
+            MicroProfileJwtPreStartup;
 
     // SPI registrations for @Claim as injectable annotation
-    provides com.google.inject.gee.InjectionPointProvider with ClaimInjectionPointProvider;
-    provides com.google.inject.gee.NamedAnnotationProvider with ClaimNamedAnnotationProvider;
-    provides com.google.inject.gee.BindingAnnotationProvider with ClaimBindingAnnotationProvider;
+    provides com.google.inject.gee.InjectionPointProvider with
+            ClaimInjectionPointProvider;
+    provides com.google.inject.gee.NamedAnnotationProvider with
+            ClaimNamedAnnotationProvider;
+    provides com.google.inject.gee.BindingAnnotationProvider with
+            ClaimBindingAnnotationProvider;
 }
-
-
