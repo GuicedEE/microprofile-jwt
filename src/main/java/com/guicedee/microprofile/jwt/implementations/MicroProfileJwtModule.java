@@ -1,16 +1,12 @@
 package com.guicedee.microprofile.jwt.implementations;
 
-import com.guicedee.client.utils.ClassLoading;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Key;
 import com.google.inject.TypeLiteral;
 import com.google.inject.name.Names;
-import com.guicedee.client.IGuiceContext;
 import com.guicedee.client.services.lifecycle.IGuiceModule;
+import com.guicedee.client.utils.Discovery;
 import com.guicedee.microprofile.jwt.MicroProfileJwtContext;
-import io.github.classgraph.ClassInfo;
-import io.github.classgraph.FieldInfo;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.extern.log4j.Log4j2;
@@ -48,36 +44,21 @@ public class MicroProfileJwtModule extends AbstractModule implements IGuiceModul
         // Bind JsonWebToken to the context holder
         bind(JsonWebToken.class).toProvider(MicroProfileJwtContext::getCurrent);
 
-        // Scan for @Claim-annotated fields and bind per type
-        var classesWithClaim = IGuiceContext.instance()
-                                           .getScanResult()
-                                           .getClassesWithFieldAnnotation(Claim.class);
-
         Set<ClassKeyPair> bound = new HashSet<>();
 
-        for (ClassInfo classInfo : classesWithClaim)
+        for (Class<?> type : Discovery.classesWithFieldAnnotation(Claim.class))
         {
-            for (FieldInfo fieldInfo : classInfo.getFieldInfo())
+            for (Field field : type.getDeclaredFields())
             {
-                if (fieldInfo.hasAnnotation(Claim.class))
+                Claim claim = field.getAnnotation(Claim.class);
+                if (claim == null)
                 {
-                    Class<?> aClass = ClassLoading.loadClass(classInfo);
-                    try
-                    {
-                        Field declaredField = aClass.getDeclaredField(fieldInfo.getName());
-                        Claim annotation = declaredField.getAnnotation(Claim.class);
-                        String claimName = resolveClaimName(annotation);
-
-                        ClassKeyPair kp = new ClassKeyPair(declaredField.getType(), claimName);
-                        if (!bound.contains(kp))
-                        {
-                            bindClaimField(declaredField, claimName, bound);
-                        }
-                    }
-                    catch (NoSuchFieldException e)
-                    {
-                        log.warn("Could not resolve field {} on {}: {}", fieldInfo.getName(), classInfo.getName(), e.getMessage());
-                    }
+                    continue;
+                }
+                String claimName = resolveClaimName(claim);
+                if (!bound.contains(new ClassKeyPair(field.getType(), claimName)))
+                {
+                    bindClaimField(field, claimName, bound);
                 }
             }
         }

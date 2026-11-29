@@ -25,7 +25,7 @@ Built on [MicroProfile JWT](https://github.com/eclipse/microprofile-jwt-auth) ·
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("guiced.net:jwt:2.6.0")
+implementation("guiced.net:jwt:2.7.0-SNAPSHOT")
 ```
 </details>
 
