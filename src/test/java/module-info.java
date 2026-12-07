@@ -15,4 +15,7 @@ module com.guicedee.microprofile.jwt.test {
     opens com.guicedee.microprofile.jwt.test to
             org.junit.platform.commons,
             com.google.guice;
+
+    provides com.guicedee.client.services.IGuiceDiscovery with
+            com.guicedee.microprofile.jwt.test.JwtRestartTest.Fixture;
 }
