@@ -17,5 +17,6 @@ module com.guicedee.microprofile.jwt.test {
             com.google.guice;
 
     provides com.guicedee.client.services.IGuiceDiscovery with
-            com.guicedee.microprofile.jwt.test.JwtRestartTest.Fixture;
+            com.guicedee.microprofile.jwt.test.JwtRestartTest.Fixture,
+            com.guicedee.microprofile.jwt.test.JwtLifecycleResetTest.Fixture;
 }

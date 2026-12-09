@@ -1,4 +1,5 @@
 import com.guicedee.client.services.lifecycle.IGuiceModule;
+import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.microprofile.jwt.implementations.*;
 
@@ -27,6 +28,8 @@ module com.guicedee.microprofile.jwt {
     provides IGuiceModule with
             MicroProfileJwtModule;
     provides IGuicePreStartup with
+            MicroProfileJwtPreStartup;
+    provides IGuicePreDestroy with
             MicroProfileJwtPreStartup;
 
     // SPI registrations for @Claim as injectable annotation

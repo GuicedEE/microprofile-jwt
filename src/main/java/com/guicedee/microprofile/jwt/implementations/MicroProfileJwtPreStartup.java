@@ -1,5 +1,6 @@
 package com.guicedee.microprofile.jwt.implementations;
 
+import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.microprofile.jwt.MicroProfileJwtContext;
 import com.guicedee.microprofile.jwt.VertxJsonWebToken;
@@ -32,7 +33,13 @@ import java.util.List;
  * providers being on the module path.
  */
 @Log4j2
-public class MicroProfileJwtPreStartup implements IGuicePreStartup<MicroProfileJwtPreStartup> {
+public class MicroProfileJwtPreStartup
+        implements IGuicePreStartup<MicroProfileJwtPreStartup>, IGuicePreDestroy<MicroProfileJwtPreStartup> {
+    @Override
+    public void onDestroy() {
+        MicroProfileJwtContext.invalidateFallbackTokens();
+    }
+
     @Override
     public List<Future<Boolean>> onStartup() {
         try {

@@ -5,6 +5,8 @@ import com.guicedee.client.scopes.CallScopeProperties;
 import com.guicedee.client.scopes.CallScoper;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 /**
  * Request-scoped holder for the current {@link JsonWebToken}.
  * <p>
@@ -17,7 +19,11 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
  */
 public final class MicroProfileJwtContext {
     private static final String CALL_SCOPE_KEY = "com.guicedee.microprofile.jwt.current";
-    private static final ThreadLocal<JsonWebToken> FALLBACK = new ThreadLocal<>();
+    private static final ThreadLocal<Held> FALLBACK = new ThreadLocal<>();
+    private static final AtomicLong GENERATION = new AtomicLong();
+
+    /** A fallback token tagged with the lifecycle generation that stored it. */
+    private record Held(long generation, JsonWebToken token) {}
 
     private MicroProfileJwtContext() {}
 
@@ -36,7 +42,7 @@ public final class MicroProfileJwtContext {
         if (props != null) {
             props.getProperties().put(CALL_SCOPE_KEY, token);
         } else {
-            FALLBACK.set(token);
+            FALLBACK.set(new Held(GENERATION.get(), token));
         }
     }
 
@@ -51,7 +57,24 @@ public final class MicroProfileJwtContext {
                 return jwt;
             }
         }
-        return FALLBACK.get();
+        Held held = FALLBACK.get();
+        if (held == null) {
+            return null;
+        }
+        if (held.generation() != GENERATION.get()) {
+            // Stored by a destroyed lifecycle generation; never expose it to the next one.
+            FALLBACK.remove();
+            return null;
+        }
+        return held.token();
+    }
+
+    /**
+     * Invalidates every thread-bound fallback token stored so far. Called when the lifecycle is destroyed, because
+     * the owning threads cannot be reached to clear their own {@code ThreadLocal}.
+     */
+    public static void invalidateFallbackTokens() {
+        GENERATION.incrementAndGet();
     }
 
     /**
