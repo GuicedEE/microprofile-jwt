@@ -84,6 +84,15 @@
             <artifactId>vertx-web-client</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-auth-oauth2</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion><groupId>com.fasterxml.jackson.core</groupId><artifactId>*</artifactId></exclusion>
+                <exclusion><groupId>tools.jackson.core</groupId><artifactId>*</artifactId></exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

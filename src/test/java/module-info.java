@@ -4,6 +4,8 @@ module com.guicedee.microprofile.jwt.test {
     requires static lombok;
     requires jakarta.json;
     requires io.vertx.auth.jwt;
+    requires io.vertx.auth.oauth2;
+    requires com.guicedee.vertx;
     requires io.vertx.core;
     requires io.vertx.auth.common;
     requires org.testcontainers;
@@ -18,5 +20,6 @@ module com.guicedee.microprofile.jwt.test {
 
     provides com.guicedee.client.services.IGuiceDiscovery with
             com.guicedee.microprofile.jwt.test.JwtRestartTest.Fixture,
-            com.guicedee.microprofile.jwt.test.JwtLifecycleResetTest.Fixture;
+            com.guicedee.microprofile.jwt.test.JwtLifecycleResetTest.Fixture,
+            com.guicedee.microprofile.jwt.test.KeycloakJwksRotationResetTest.Fixture;
 }
