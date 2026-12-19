@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.guicedee.microprofile.jwt;
 
 import org.eclipse.microprofile.jwt.Claim;

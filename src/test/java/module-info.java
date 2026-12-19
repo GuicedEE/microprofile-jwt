@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 module com.guicedee.microprofile.jwt.test {
     requires transitive com.guicedee.microprofile.jwt;
     requires org.junit.jupiter.api;
