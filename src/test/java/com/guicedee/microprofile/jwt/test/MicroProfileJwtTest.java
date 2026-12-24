@@ -127,7 +127,8 @@ class MicroProfileJwtTest {
         assertEquals(0L, jwt.getExpirationTime());
         assertEquals(0L, jwt.getIssuedAtTime());
         assertEquals(Set.of(), jwt.getGroups());
-        assertEquals(Set.of(), jwt.getAudience());
+        // MicroProfile JWT: the audience is null, not empty, when the token has no aud claim.
+        assertNull(jwt.getAudience());
     }
 
     // -- Context tests --

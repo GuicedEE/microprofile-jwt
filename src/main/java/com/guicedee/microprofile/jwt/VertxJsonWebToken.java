@@ -24,6 +24,8 @@ public class VertxJsonWebToken implements JsonWebToken {
     @Getter
     private final User vertxUser;
 
+    private static final Set<String> TIME_CLAIMS = Set.of("exp", "iat", "nbf", "auth_time");
+
     private final JsonObject principal;
     private final JsonObject accessToken;
 
@@ -65,12 +67,13 @@ public class VertxJsonWebToken implements JsonWebToken {
     public <T> T getClaim(String claimName) {
         if (claimName == null) return null;
 
-        // Check access token first, then principal
-        Object value = accessToken.getValue(claimName);
-        if (value == null) {
-            value = principal.getValue(claimName);
-        }
+        Object value = getRawClaim(claimName);
         if (value == null) return null;
+
+        // The time claims are NumericDate values and are always reported as long
+        if (value instanceof Number number && TIME_CLAIMS.contains(claimName)) {
+            return (T) Long.valueOf(number.longValue());
+        }
 
         // Convert Vert.x JSON types to MP JWT expected types
         if (value instanceof JsonArray jsonArray) {
@@ -80,6 +83,22 @@ public class VertxJsonWebToken implements JsonWebToken {
             return (T) jsonObject.getMap();
         }
         return (T) value;
+    }
+
+    /**
+     * Returns the claim exactly as it was parsed from the token, without the conversion {@link #getClaim(String)}
+     * applies to arrays and objects.
+     *
+     * @param claimName the claim name
+     * @return the raw claim value, or null when the claim is absent
+     */
+    public Object getRawClaim(String claimName) {
+        if (claimName == null) return null;
+        Object value = accessToken.getValue(claimName);
+        if (value == null) {
+            value = principal.getValue(claimName);
+        }
+        return value;
     }
 
     // ── Standard MP JWT Claims ──────────────────────────
@@ -99,7 +118,8 @@ public class VertxJsonWebToken implements JsonWebToken {
         Object aud = getClaim(Claims.aud.name());
         if (aud instanceof Set) return (Set<String>) aud;
         if (aud instanceof String s) return Set.of(s);
-        return Collections.emptySet();
+        // A token without an aud claim has no audience, which the specification reports as null
+        return null;
     }
 
     @Override

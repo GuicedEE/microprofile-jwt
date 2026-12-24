@@ -58,6 +58,12 @@ public final class MicroProfileJwtContext {
                 return jwt;
             }
         }
+        if (props != null) {
+            JsonWebToken authenticated = RoutedToken.of(props);
+            if (authenticated != null) {
+                return authenticated;
+            }
+        }
         Held held = FALLBACK.get();
         if (held == null) {
             return null;
@@ -87,6 +93,27 @@ public final class MicroProfileJwtContext {
             props.getProperties().remove(CALL_SCOPE_KEY);
         }
         FALLBACK.remove();
+    }
+
+    /**
+     * Finds the token the authentication route attached to the request. It lives in its own class so that the Vert.x
+     * Web types are only loaded when the web module is present.
+     */
+    private static final class RoutedToken {
+        private static JsonWebToken of(CallScopeProperties props) {
+            try {
+                Object context = props.getProperties().get("RoutingContext");
+                if (context instanceof io.vertx.ext.web.RoutingContext routing) {
+                    Object token = routing.get(com.guicedee.microprofile.jwt.auth.JwtRouterConfigurator.TOKEN_KEY);
+                    if (token instanceof JsonWebToken jwt) {
+                        return jwt;
+                    }
+                }
+            } catch (LinkageError _) {
+                // Vert.x Web is not on the module path, so no route could have attached a token
+            }
+            return null;
+        }
     }
 
     /**

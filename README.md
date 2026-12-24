@@ -38,6 +38,13 @@ implementation("com.guicedee:jwt:2.7.0")
 - **CallScope-aware context** — JWT context stored in Guiced `CallScopeProperties` for correct behavior across Mutiny/reactive thread switches; falls back to `ThreadLocal` outside call scopes
 - **Optional auth dependency** — auth provider classes are accessed via reflection; the module works without the JWT auth provider on the module path
 - **JPMS-ready** — named module with proper exports, provides, and opens directives
+- **MicroProfile JWT 2.1 runtime** — a global Vert.x route verifies `Authorization: Bearer` (or the cookie named by `mp.jwt.token.header`) tokens
+  with `mp.jwt.verify.publickey`, `mp.jwt.verify.publickey.location` (PEM, JWK, JWKS, Base64 or URL), `mp.jwt.verify.issuer`,
+  `mp.jwt.verify.audiences`, `mp.jwt.verify.token.age` and `mp.jwt.decrypt.key.location`. RS256/ES256 signatures and RSA-OAEP
+  (JWE) are supported; an invalid signature, expired token or wrong issuer is a 401, a missing role is a 403, and a request
+  with no token stays anonymous. The route is inactive until a verification key is configured.
+- **`SecurityContext` and `Principal`** — the verified token is the principal, and `groups` become roles for `@RolesAllowed`
+- **Absent claims** — `getAudience()` is `null` without an `aud` claim, and `JsonArray` or `JsonObject` claims inject as empty values
 
 ## 🚀 Quick Start
 

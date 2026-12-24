@@ -39,6 +39,7 @@ public class MicroProfileJwtPreStartup
     @Override
     public void onDestroy() {
         MicroProfileJwtContext.invalidateFallbackTokens();
+        com.guicedee.microprofile.jwt.auth.JwtSettings.reset();
     }
 
     @Override

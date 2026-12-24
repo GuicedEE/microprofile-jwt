@@ -8,8 +8,12 @@ module com.guicedee.microprofile.jwt {
     requires transitive com.guicedee.guicedinjection;
     requires transitive io.vertx.auth.jwt; // optional at runtime — accessed via reflection when present
     requires static lombok;
+    requires java.net.http;
+    requires transitive com.guicedee.vertx.web;
+    requires static com.guicedee.microprofile.config;
 
     exports com.guicedee.microprofile.jwt;
+    exports com.guicedee.microprofile.jwt.auth;
     exports com.guicedee.microprofile.jwt.implementations;
 
     // MP JWT API re-export
@@ -21,6 +25,10 @@ module com.guicedee.microprofile.jwt {
             com.guicedee.client,
             com.guicedee.guicedinjection,
             tools.jackson.databind;
+    opens com.guicedee.microprofile.jwt.auth to
+            com.google.guice,
+            com.guicedee.client,
+            com.guicedee.guicedinjection;
     opens com.guicedee.microprofile.jwt.implementations to
             com.google.guice,
             com.guicedee.client,
@@ -32,6 +40,8 @@ module com.guicedee.microprofile.jwt {
             MicroProfileJwtPreStartup;
     provides IGuicePreDestroy with
             MicroProfileJwtPreStartup;
+    provides com.guicedee.vertx.web.spi.VertxRouterConfigurator with
+            com.guicedee.microprofile.jwt.auth.JwtRouterConfigurator;
 
     // SPI registrations for @Claim as injectable annotation
     provides com.google.inject.gee.InjectionPointProvider with
